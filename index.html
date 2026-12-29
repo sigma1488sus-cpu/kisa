@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0a14">
+<title>Для Кисы</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  body {
+    background: radial-gradient(circle at 50% 35%, #1e1226 0%, #120a18 55%, #070309 100%);
+    color: #f2e6f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    position: relative;
+    padding: 20px 16px 80px;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 1.2s ease;
+    overflow-y: auto;
+  }
+  body.warm {
+    background: radial-gradient(circle at 50% 35%, #3a1a2e 0%, #1e0e1c 55%, #0a0408 100%);
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.8); }
+    50% { opacity: 0.8; transform: scale(1.1); }
+  }
+
+  .float-heart {
+    position: fixed;
+    font-size: 22px;
+    pointer-events: none;
+    z-index: 30;
+    animation: heartRise 2.4s ease-out forwards;
+    filter: drop-shadow(0 0 8px rgba(255, 100, 160, 0.8));
+  }
+  @keyframes heartRise {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate(var(--dx), -130px) scale(1.3); opacity: 0; }
+  }
+
+  .spark {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff9dc0;
+    pointer-events: none;
+    z-index: 28;
+    animation: sparkFly 0.9s ease-out forwards;
+    box-shadow: 0 0 12px #ff4d88;
+  }
+  @keyframes sparkFly {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  .hug-flash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 140, 190, 0.45), transparent 70%);
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0;
+    animation: hugFlash 1.2s ease-out forwards;
+  }
+  @keyframes hugFlash {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .hug-photo {
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%) rotate(-3deg) scale(0.7);
+    width: min(64vw, 260px);
+    background: #f4f1ea;
+    padding: 10px 10px 16px;
+    border-radius: 6px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.85), 0 0 50px rgba(255, 80, 140, 0.45);
+    z-index: 35;
+    opacity: 0;
+    pointer-events: none;
+    animation: hugPhoto 2.2s ease forwards;
+  }
+  .hug-photo img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 3px;
+    display: block;
+    background: #2a1a22;
+  }
+  .hug-photo .caption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #2a1a22;
+    text-align: center;
+    font-weight: 600;
+    font-family: 'Courier New', monospace;
+  }
+  @keyframes hugPhoto {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg) scale(0.7); }
+    14% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(1.05); }
+    24% { transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
+    82% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -54%) rotate(-3deg) scale(1.04); }
+  }
+
+  .content {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 430px;
+    width: 100%;
+  }
+
+  .title {
+    font-size: clamp(22px, 6.8vw, 32px);
+    font-weight: 700;
+    color: #ffe6f2;
+    text-shadow: 0 0 20px rgba(255, 100, 160, 0.55);
+    letter-spacing: 0.3px;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: rgba(255, 220, 235, 0.75);
+    line-height: 1.5;
+    margin-bottom: 18px;
+    max-width: 330px;
+  }
+
+  .breath-wrap {
+    position: relative;
+    width: min(58vw, 200px);
+    height: min(58vw, 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .breath-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 140, 190, 0.25);
+  }
+  .breath-circle {
+    width: 62%;
+    height: 62%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, rgba(255, 170, 210, 0.45), rgba(160, 60, 120, 0.25));
+    box-shadow: 0 0 40px rgba(255, 90, 150, 0.35), inset 0 0 30px rgba(255, 160, 210, 0.2);
+    animation: breathe 8s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .breath-text {
+    font-size: 13px;
+    color: rgba(255, 235, 245, 0.9);
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(255, 100, 160, 0.6);
+    animation: breathText 8s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.85); }
+    50% { transform: scale(1.15); }
+  }
+  @keyframes breathText {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  .relax-btn {
+    background: linear-gradient(180deg, #ff6fa0, #d43b76);
+    color: #fff;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 28px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(255, 60, 120, 0.45), 0 0 0 1px rgba(255, 180, 210, 0.3) inset;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    font-family: inherit;
+  }
+  .relax-btn:active {
+    transform: scale(0.96);
+    box-shadow: 0 4px 18px rgba(255, 60, 120, 0.4);
+  }
+  .relax-btn.secondary {
+    background: rgba(255, 120, 170, 0.18);
+    border: 1px solid rgba(255, 120, 170, 0.45);
+    box-shadow: none;
+    color: #ffe6f2;
+    font-size: 14px;
+    padding: 11px 20px;
+  }
+  .relax-btn.ghost {
+    background: transparent;
+    border: 1px solid rgba(255, 140, 190, 0.35);
+    box-shadow: none;
+    color: rgba(255, 220, 235, 0.85);
+    font-size: 13px;
+    padding: 9px 18px;
+  }
+
+  .warm-message {
+    margin-top: 18px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #fff0f7;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 0 14px rgba(255, 100, 160, 0.5);
+    max-width: 340px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .warm-message.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .sad-scene {
+    margin-top: 16px;
+    width: 100%;
+    background: rgba(10, 4, 8, 0.65);
+    border: 1px solid rgba(255, 120, 170, 0.28);
+    border-radius: 16px;
+    padding: 16px 16px 18px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    backdrop-filter: blur(6px);
+  }
+  .sad-scene.show {
+    display: flex;
+    animation: fadeIn 0.6s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .sad-scene p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #ffe6f2;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  }
+
+  .note-area {
+    margin-top: 16px;
+    width: 100%;
+    background: rgba(10, 4, 8, 0.55);
+    border: 1px solid rgba(255, 120, 170, 0.22);
+    border-radius: 16px;
+    padding: 14px;
+    backdrop-filter: blur(6px);
+  }
+  .note-title {
+    font-size: 12px;
+    color: rgba(255, 200, 225, 0.75);
+    margin-bottom: 8px;
+    letter-spacing: 0.4px;
+  }
+  .note-area textarea {
+    width: 100%;
+    min-height: 70px;
+    resize: vertical;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 120, 170, 0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff0f7;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    line-height: 1.5;
+  }
+  .note-area textarea:focus {
+    border-color: rgba(255, 140, 190, 0.6);
+  }
+  .note-saved {
+    margin-top: 6px;
+    font-size: 11px;
+    color: rgba(255, 180, 210, 0.55);
+    text-align: right;
+    min-height: 14px;
+  }
+  .note-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: rgba(255, 180, 210, 0.5);
+    text-align: left;
+  }
+
+  .music-panel {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 16px;
+    width: 100%;
+  }
+  .track-btn {
+    background: rgba(255, 120, 170, 0.12);
+    border: 1px solid rgba(255, 120, 170, 0.35);
+    color: #ffe6f2;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .track-btn:active { transform: scale(0.95); }
+  .track-btn.playing {
+    background: rgba(255, 90, 140, 0.35);
+    border-color: rgba(255, 140, 190, 0.8);
+    box-shadow: 0 0 16px rgba(255, 80, 140, 0.4);
+  }
+  .track-btn .note { font-size: 14px; }
+
+  .volume-box {
+    margin-top: 18px;
+    width: 100%;
+    background: rgba(10, 4, 8, 0.55);
+    border: 1px solid rgba(255, 120, 170, 0.22);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    backdrop-filter: blur(6px);
+  }
+  .volume-box label {
+    font-size: 12px;
+    color: rgba(255, 200, 225, 0.8);
+    white-space: nowrap;
+  }
+  .volume-box input[type="range"] {
+    flex: 1;
+    accent-color: #ff6fa0;
+  }
+
+  .footer {
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 200, 220, 0.45);
+    letter-spacing: 0.4px;
+    z-index: 5;
+    padding: 0 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="content">
+  <div class="title" id="title">Ты не одна, Киса</div>
+  <div class="subtitle">Просто подыши со мной. И нажми на кнопку, если хочешь.</div>
+
+  <div class="breath-wrap">
+    <div class="breath-ring"></div>
+    <div class="breath-circle">
+      <div class="breath-text">вдох — выдох</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="relax-btn" id="relaxBtn">Нажми, если грустно</button>
+    <button class="relax-btn secondary" id="hugBtn">Обнять</button>
+  </div>
+
+  <button class="relax-btn ghost" id="sadBtn" style="margin-top:10px;">Мне всё ещё грустно</button>
+
+  <div class="warm-message" id="warmMessage">
+    Ты не одна, Киса. Что бы ни было — я здесь. Дыши, а я буду рядом.
+  </div>
+
+  <div class="sad-scene" id="sadScene">
+    <p>Киса, если всё ещё тяжело — не держи это в себе. Я не рядом физически, но я здесь. Ты можешь просто дышать, а я буду рядом, пока не станет легче.</p>
+    <p>И даже когда станет — тоже буду. Ты не одна. Ни сейчас, ни потом.</p>
+  </div>
+
+  <div class="note-area">
+    <div class="note-title">Заметка для себя</div>
+    <textarea id="noteInput" placeholder="Напиши всё, что хочется..."></textarea>
+    <div class="note-hint">сохраняется только у тебя на телефоне</div>
+    <div class="note-saved" id="noteSaved"></div>
+  </div>
+
+  <div class="music-panel" id="musicPanel"></div>
+
+  <div class="volume-box">
+    <label>🔊 Громкость</label>
+    <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.6">
+  </div>
+</div>
+
+<div class="footer" id="footer">сделано для Кисы</div>
+
+<audio id="bgMusic" preload="none"></audio>
+
+<script>
+// ====== ВШИТЫЕ ДАННЫЕ ======
+// Фото: положи файл рядом с index.html или вставь ссылку
+const HUG_PHOTO = "hug.jpg";
+const HUG_CAPTION = "лю тя сильна";
+
+// Песни: названия и пути к mp3 (рядом с index.html или ссылки)
+const TRACKS = [
+  { name: "Антидепрессант", src: "anti.mp3" },
+  { name: "24 на 7", src: "247.mp3" },
+  { name: "Ты и сигареты", src: "cigarettes.mp3" }
+];
+// ============================
+
+const HER_NAME = "Киса";
+const body = document.body;
+const stars = document.getElementById('stars');
+const relaxBtn = document.getElementById('relaxBtn');
+const hugBtn = document.getElementById('hugBtn');
+const sadBtn = document.getElementById('sadBtn');
+const warmMessage = document.getElementById('warmMessage');
+const sadScene = document.getElementById('sadScene');
+const noteInput = document.getElementById('noteInput');
+const noteSaved = document.getElementById('noteSaved');
+const bgMusic = document.getElementById('bgMusic');
+const musicPanel = document.getElementById('musicPanel');
+const volumeSlider = document.getElementById('volumeSlider');
+
+let currentTrack = null;
+
+for (let i = 0; i < 90; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = 1 + Math.random() * 2.2;
+  s.style.width = size + 'px';
+  s.style.height = size + 'px';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.top = Math.random() * 100 + 'vh';
+  s.style.animationDelay = (Math.random() * 3) + 's';
+  s.style.animationDuration = (2 + Math.random() * 3) + 's';
+  stars.appendChild(s);
+}
+
+function spawnHearts(cx, cy) {
+  const symbols = ['❤️', '💖', '💗', '💓', '💞'];
+  for (let i = 0; i < 8; i++) {
+    const h = document.createElement('div');
+    h.className = 'float-heart';
+    h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    h.style.left = (cx - 10 + (Math.random() * 40 - 20)) + 'px';
+    h.style.top = (cy - 10) + 'px';
+    h.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+    h.style.animationDelay = (i * 0.08) + 's';
+    body.appendChild(h);
+    setTimeout(() => h.remove(), 2600);
+  }
+}
+
+function spawnSparks(cx, cy) {
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const angle = (Math.PI * 2 * i) / 14;
+    const dist = 40 + Math.random() * 70;
+    s.style.left = cx + 'px';
+    s.style.top = cy + 'px';
+    s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    body.appendChild(s);
+    setTimeout(() => s.remove(), 950);
+  }
+}
+
+function showHugPhoto() {
+  const pop = document.createElement('div');
+  pop.className = 'hug-photo';
+  pop.innerHTML = `<img src="${HUG_PHOTO}" alt=""><div class="caption">${HUG_CAPTION}</div>`;
+  body.appendChild(pop);
+  setTimeout(() => pop.remove(), 2300);
+}
+
+relaxBtn.addEventListener('click', (e) => {
+  const x = e.clientX || window.innerWidth / 2;
+  const y = e.clientY || window.innerHeight / 2;
+
+  body.classList.add('warm');
+  warmMessage.classList.add('show');
+  spawnHearts(x, y);
+  spawnSparks(x, y);
+
+  if (navigator.vibrate) navigator.vibrate([25, 40, 60]);
+});
+
+hugBtn.addEventListener('click', (e) => {
+  const flash = document.createElement('div');
+  flash.className = 'hug-flash';
+  body.appendChild(flash);
+  setTimeout(() => flash.remove(), 1250);
+
+  showHugPhoto();
+
+  const x = e.clientX || window.innerWidth / 2;
+  const y = e.clientY || window.innerHeight / 2;
+  spawnHearts(x, y);
+
+  warmMessage.textContent = "Обнимаю крепко, Киса. Даже через экран — чувствуешь?";
+  warmMessage.classList.add('show');
+  body.classList.add('warm');
+
+  if (navigator.vibrate) navigator.vibrate([30, 50, 70]);
+});
+
+sadBtn.addEventListener('click', () => {
+  sadScene.classList.toggle('show');
+});
+
+noteInput.value = localStorage.getItem('warm_note_' + HER_NAME) || '';
+let saveTimer = null;
+noteInput.addEventListener('input', () => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    localStorage.setItem('warm_note_' + HER_NAME, noteInput.value);
+    noteSaved.textContent = 'сохранено';
+    setTimeout(() => noteSaved.textContent = '', 1500);
+  }, 400);
+});
+
+// Музыка
+function renderTracks() {
+  musicPanel.innerHTML = '';
+  TRACKS.forEach((t, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'track-btn';
+    btn.innerHTML = `<span class="note">🎵</span> ${t.name}`;
+    btn.addEventListener('click', async () => {
+      if (currentTrack === btn) {
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+        btn.classList.remove('playing');
+        btn.querySelector('.note').textContent = '🎵';
+        currentTrack = null;
+        return;
+      }
+
+      if (currentTrack) {
+        currentTrack.classList.remove('playing');
+        currentTrack.querySelector('.note').textContent = '🎵';
+      }
+
+      bgMusic.src = t.src;
+      try {
+        await bgMusic.play();
+        btn.classList.add('playing');
+        btn.querySelector('.note').textContent = '⏸';
+        currentTrack = btn;
+      } catch (err) {
+        btn.querySelector('.note').textContent = '🔇';
+        setTimeout(() => btn.querySelector('.note').textContent = '🎵', 1200);
+      }
+    });
+    musicPanel.appendChild(btn);
+  });
+}
+
+volumeSlider.addEventListener('input', () => {
+  bgMusic.volume = parseFloat(volumeSlider.value);
+});
+bgMusic.volume = parseFloat(volumeSlider.value);
+
+bgMusic.addEventListener('ended', () => {
+  if (currentTrack) {
+    currentTrack.classList.remove('playing');
+    currentTrack.querySelector('.note').textContent = '🎵';
+    currentTrack = null;
+  }
+});
+
+renderTracks();
+</script>
+</body>
+</html>
